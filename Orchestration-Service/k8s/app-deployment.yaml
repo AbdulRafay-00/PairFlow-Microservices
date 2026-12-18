@@ -1,4 +1,4 @@
-Api-version: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: orchestration-app-deployment
@@ -18,13 +18,13 @@ spec:
           ports:
             - containerPort: 8091
           env:
-            - name: JWT_SECRET_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: orchestration-secrets
-                  key: JWT_SECRET_KEY
             - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
               value: http://eurika-service-registry-service:8761/eureka/
+            - name: SPRING_DATA_REDIS_HOST
+            # container name from the redis in the redis-deployment.yaml file
+              value: tinder-redis-orchestration
+            - name: SPRING_DATA_REDIS_PORT
+              value: "6379"
 
             - name: SERVER_PORT
               value: "8091"
