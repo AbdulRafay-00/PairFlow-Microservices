@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis-deployment
+  labels:
+    app: tinder-redis-orchestration
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tinder-redis-orchestration-pod
+  template:
+    metadata:
+      labels:
+        app: tinder-redis-orchestration-pod
+    spec:
+      containers:
+        - name: tinder-redis-orchestration
+          image: redis:8.6.3
+          ports:
+            - containerPort: 6379
+          command: ["redis-server", "--appendonly", "yes"]
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          
+
+---
