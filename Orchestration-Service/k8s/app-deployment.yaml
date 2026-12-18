@@ -1,0 +1,44 @@
+Api-version: apps/v1
+kind: Deployment
+metadata:
+  name: orchestration-app-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pairflow-orchestration-app-pod
+  template:
+    metadata:
+      labels:
+        app: pairflow-orchestration-app-pod
+    spec:
+      containers:
+        - name: pairflow-orchestration-app-container
+          image: rafayabdul00/pairflow-orchestration-service-repo:1.0.2
+          ports:
+            - containerPort: 8091
+          env:
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: orchestration-secrets
+                  key: JWT_SECRET_KEY
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://eurika-service-registry-service:8761/eureka/
+
+            - name: SERVER_PORT
+              value: "8091"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orchestration-app-service
+spec:
+  type: ClusterIP
+  selector:
+    app: pairflow-orchestration-app-pod
+  ports:
+    - protocol: TCP
+      port: 8091
+      targetPort: 8091

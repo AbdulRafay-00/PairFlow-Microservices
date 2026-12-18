@@ -5,7 +5,7 @@ on:
     branches: ["feature-k8s-deployment"]
     paths:
       - 'Orchestration-Service/**'
-      - '.github/workflows/Orchestration-service.yaml'
+      - '.github/workflows/Orchestration-Service.yaml'
 
 jobs:
   build:
