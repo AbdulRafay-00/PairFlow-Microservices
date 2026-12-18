@@ -1,0 +1,42 @@
+name: Java CI with Maven
+
+on:
+  push:
+    branches: ["feature-k8s-deployment"]
+    paths:
+      - 'Orchestration-Service/**'
+      - '.github/workflows/Orchestration-service.yaml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone repository on the runner
+        uses: actions/checkout@v4
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build with Maven
+        run: mvn clean package -DskipTests
+        working-directory: Orchestration-Service
+
+      - name: Login to docker hub
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      
+      - name: build and push docker image
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@v7
+        with:
+          context: Orchestration-Service
+          push: true
+          tags: |
+            ${{ vars.DOCKERHUB_USERNAME }}/pairflow-orchestration-service-repo:latest
+            ${{ vars.DOCKERHUB_USERNAME }}/pairflow-orchestration-service-repo:1.0.${{ github.run_number }}
