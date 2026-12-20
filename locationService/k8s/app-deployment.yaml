@@ -20,10 +20,10 @@ spec:
           env:
             - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
               value: http://eurika-service-registry-service:8761/eureka/
-            - name: kafka.bootstrap.servers
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
               value: kafka-service:9092
             - name: SPRING_DATASOURCE_URL
-              value: jdbc:mysql://tinder-location-service-mysql:3306/tinder_location_service
+              value: jdbc:mysql://tinder-location-service-mysql:3305/tinder_location_service
             - name: SPRING_DATASOURCE_USERNAME
               valueFrom:
                 secretKeyRef:
@@ -36,7 +36,7 @@ spec:
                   key: DB_PASSWORD
             - name: SPRING_DATASOURCE_DRIVER_CLASS_NAME
               value: com.mysql.cj.jdbc.Driver
-            - name: jwt.secret
+            - name: JWT_SECRET_KEY
               valueFrom:
                 secretKeyRef:
                   name: app-secrets
