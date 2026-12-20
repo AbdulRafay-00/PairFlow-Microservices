@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: location-service-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pairflow-location-service-pod
+  template:
+    metadata:
+      labels:
+        app: pairflow-location-service-pod
+    spec:
+      containers:
+        - name: pairflow-location-service-container
+          image: rafayabdul00/pairflow-location-service-repo:1.0.2
+          ports:
+            - containerPort: 8089
+          env:
+            - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+              value: http://eurika-service-registry-service:8761/eureka/
+            - name: kafka.bootstrap.servers
+              value: kafka-service:9092
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mysql://tinder-location-service-mysql:3306/tinder_location_service
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DB_USERNAME
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DB_PASSWORD
+            - name: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+              value: com.mysql.cj.jdbc.Driver
+            - name: jwt.secret
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: JWT_SECRET_KEY
+            - name: SERVER_PORT
+              value: "8089"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: location-service-service
+spec:
+  type: ClusterIP
+  selector:
+    app: pairflow-location-service-pod
+  ports:
+    - protocol: TCP
+      port: 8089
+      targetPort: 8089
