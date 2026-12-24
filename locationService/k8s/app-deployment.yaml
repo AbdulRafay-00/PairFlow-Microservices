@@ -21,7 +21,7 @@ spec:
             - until mysqladmin ping --host=tinder-location-service-mysql --port=3305 --silent; do sleep 2; done
       containers:
         - name: pairflow-location-service-container
-          image: rafayabdul00/pairflow-location-service-repo:1.0.2
+          image: rafayabdul00/pairflow-location-service-repo:1.0.5
           ports:
             - containerPort: 8089
           env:
@@ -29,8 +29,16 @@ spec:
               value: http://eurika-service-registry-service:8761/eureka/
             - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
               value: kafka-service:9092
+            - name: SPRING_KAFKA_CONSUMER_GROUP_ID
+              value: location-service-group
+            - name: SPRING_DATA_REDIS_HOST
+              value: tinder-redis-location-service
+            - name: SPRING_DATA_REDIS_PORT
+              value: "6379"
             - name: SPRING_DATASOURCE_URL
               value: jdbc:mysql://tinder-location-service-mysql:3305/tinder_location_service
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              value: update
             - name: SPRING_DATASOURCE_USERNAME
               valueFrom:
                 secretKeyRef:
