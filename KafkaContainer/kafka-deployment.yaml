@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-deployment
+  labels:
+    app: kafka
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-pod
+  template:
+    metadata:
+      labels:
+        app: kafka-pod
+    spec:
+      containers:
+        - name: kafka
+          image: apache/kafka:4.2.0
+          env:
+            - name: KAFKA_ADVERTISED_LISTENERS
+              value: PLAINTEXT://kafka-service:9092
+            - name: KAFKA_CONTROLLER_QUORUM_VOTERS
+              value: 1@kafka-service:9093
+            - name: CLUSTER_ID
+              value: RvUjKp5hQFak6p9K4jaebA
+          ports:
+            - containerPort: 9092
