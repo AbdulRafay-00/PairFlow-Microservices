@@ -12,6 +12,13 @@ spec:
       labels:
         app: pairflow-location-service-pod
     spec:
+      initContainers:
+        - name: wait-for-location-service-mysql
+          image: mysql:8.0.43
+          command:
+            - sh
+            - -c
+            - until mysqladmin ping --host=tinder-location-service-mysql --port=3305 --silent; do sleep 2; done
       containers:
         - name: pairflow-location-service-container
           image: rafayabdul00/pairflow-location-service-repo:1.0.2

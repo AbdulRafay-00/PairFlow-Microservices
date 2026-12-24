@@ -19,6 +19,16 @@ spec:
           image: mysql:8.0.43
           ports:
             - containerPort: 3306
+          readinessProbe:
+            exec:
+              command:
+                - mysqladmin
+                - ping
+                - --host=127.0.0.1
+                - --silent
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
           env:
             - name: MYSQL_DATABASE
               value: tinder_location_service
