@@ -1,3 +1,87 @@
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: location-service-mysql-deployment
+# spec:
+#   replicas: 1
+#   strategy:
+#     type: Recreate
+#   selector:
+#     matchLabels:
+#       app: tinder-location-service-mysql-pod
+#   template:
+#     metadata:
+#       labels:
+#         app: tinder-location-service-mysql-pod
+#     spec:
+#       containers:
+#         - name: tinder-location-service-mysql
+#           image: mysql:8.0.43
+#           ports:
+#             - containerPort: 3306
+#           readinessProbe:
+#             exec:
+#               command:
+#                 - mysqladmin
+#                 - ping
+#                 - --host=127.0.0.1
+#                 - --silent
+#             periodSeconds: 5
+#             timeoutSeconds: 3
+#             failureThreshold: 3
+#           env:
+#             - name: MYSQL_DATABASE
+#               value: tinder_location_service
+#             - name: MYSQL_ROOT_PASSWORD
+#               valueFrom:
+#                 secretKeyRef:
+#                   name: app-secrets
+#                   key: DB_PASSWORD
+#           volumeMounts:
+#             - name: mysql-data
+#               mountPath: /var/lib/mysql
+#       volumes:
+#         - name: mysql-data
+#           persistentVolumeClaim:
+#             claimName: location-service-mysql-pvc
+
+# ---
+# apiVersion: v1
+# kind: PersistentVolumeClaim
+# metadata:
+#   name: location-service-mysql-pvc
+# spec:
+#   accessModes:
+#     - ReadWriteOnce
+#   resources:
+#     requests:
+#       storage: 1Gi
+# ---
+# apiVersion: v1
+# kind: Service
+# metadata:
+#   name: tinder-location-service-mysql
+# spec:
+#   selector:
+#     app: tinder-location-service-mysql-pod
+#   ports:
+#     - port: 3305
+#       targetPort: 3306
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,6 +103,22 @@ spec:
           image: mysql:8.0.43
           ports:
             - containerPort: 3306
+
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+
+          # Allows about 5 minutes for first-time setup
+          startupProbe:
+            tcpSocket:
+              port: 3306
+            periodSeconds: 10
+            failureThreshold: 30
+
           readinessProbe:
             exec:
               command:
@@ -29,6 +129,14 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 3
             failureThreshold: 3
+
+          livenessProbe:
+            tcpSocket:
+              port: 3306
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 6
+
           env:
             - name: MYSQL_DATABASE
               value: tinder_location_service
