@@ -112,7 +112,7 @@ spec:
 
       containers:
         - name: pairflow-location-service-container
-          image: rafayabdul00/pairflow-location-service-repo:1.0.9
+          image: rafayabdul00/pairflow-location-service-repo:1.0.10
           ports:
             - containerPort: 8089
 
