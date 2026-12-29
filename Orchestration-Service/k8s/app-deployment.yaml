@@ -20,6 +20,8 @@ spec:
           env:
             - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
               value: http://eurika-service-registry-service:8761/eureka/
+            - name: EUREKA_INSTANCE_HOSTNAME
+              value: orchestration-app-service
             - name: SPRING_DATA_REDIS_HOST
             # container name from the redis in the redis-deployment.yaml file
               value: tinder-redis-orchestration
